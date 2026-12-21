@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Reminders{% endblock %}
+{% block content %}
+<h1>Reminders / Goals</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input name="text" placeholder="New reminder..." aria-label="New reminder" required>
+  <button>Add</button>
+</form>
+<ul>
+  {% for item in items %}
+  <li class="card item">
+    <div class="text {{ 'done' if item.done }}">{{ item.text }}</div>
+    <div class="actions">
+      <form method="post" action="{{ url_for('toggle', item_id=item.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="small">{{ "Undo" if item.done else "Done" }}</button>
+      </form>
+      <form method="post" action="{{ url_for('delete', page='reminders', item_id=item.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button class="small">Delete</button>
+      </form>
+    </div>
+  </li>
+  {% else %}
+  <li class="card">No reminders yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

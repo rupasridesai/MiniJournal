@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Journal{% endblock %}
+{% block content %}
+<h1>Journal</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <textarea name="content" rows="5" placeholder="Write something..." aria-label="New entry" required></textarea>
+  <button>Add entry</button>
+</form>
+<ul>
+  {% for entry in entries %}
+  <li class="card item">
+    <div><strong>{{ entry.created }}</strong><p class="text">{{ entry.content }}</p></div>
+    <form method="post" action="{{ url_for('delete', page='journal', item_id=entry.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="small">Delete</button>
+    </form>
+  </li>
+  {% else %}
+  <li class="card">No entries yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

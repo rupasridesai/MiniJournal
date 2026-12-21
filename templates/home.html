@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Welcome, {{ session.username }}</h1>
+<div class="grid">
+  <a class="card" href="{{ url_for('journal') }}"><h2>Journal</h2><p>Write quick entries.</p></a>
+  <a class="card" href="{{ url_for('schedule') }}"><h2>Schedule</h2><p>Add upcoming items.</p></a>
+  <a class="card" href="{{ url_for('reminders') }}"><h2>Reminders</h2><p>Track tasks and goals.</p></a>
+</div>
+{% endblock %}
