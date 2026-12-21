@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Journal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:system-ui,sans-serif;color:#5c3f3f;background:#fff0f5}
+main{max-width:640px;margin:0 auto}
+h1{text-align:center;color:#a04b61}
+section,li{background:#fff;border-radius:16px;box-shadow:0 4px 14px #e67e8633}
+section{padding:16px;margin-bottom:16px}
+form{display:flex;flex-wrap:wrap;gap:8px}
+input,textarea{flex:1;min-width:0;padding:10px;font:inherit;border:1px solid #e8c1c8;border-radius:10px}
+textarea{flex-basis:100%}
+button{padding:8px 16px;border:0;border-radius:999px;background:#b5546c;color:#fff;cursor:pointer}
+ul{list-style:none;padding:0;margin:12px 0 0}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;margin-bottom:8px}
+li span{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:1}
+.done{text-decoration:line-through;opacity:.6}
+p.note{text-align:center;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Mini Journal</h1>
+<p class="note">Your notes are saved only in this browser.</p>
+<section><h2>Journal</h2>
+<form data-key="journal"><textarea name="text" rows="4" placeholder="Write something..." required></textarea><button>Add entry</button></form>
+<ul id="journal"></ul></section>
+<section><h2>Schedule</h2>
+<form data-key="schedule"><input name="text" placeholder="Title" required><input type="date" name="date" required><button>Add</button></form>
+<ul id="schedule"></ul></section>
+<section><h2>Reminders</h2>
+<form data-key="reminders"><input name="text" placeholder="New reminder..." required><button>Add</button></form>
+<ul id="reminders"></ul></section>
+</main>
+<script>
+const KEY = 'mini-journal';
+let data = { journal: [], schedule: [], reminders: [] };
+try { data = { ...data, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { alert('Could not save in this browser.'); }
+  render();
+}
+
+function button(label, action) {
+  const b = document.createElement('button');
+  b.textContent = label;
+  b.onclick = action;
+  return b;
+}
+
+function render() {
+  for (const key in data) {
+    const items = [...data[key]];
+    if (key === 'schedule') items.sort((a, b) => a.date.localeCompare(b.date));
+    if (key === 'journal') items.reverse();
+    document.getElementById(key).replaceChildren(...items.map(item => {
+      const li = document.createElement('li');
+      const span = document.createElement('span');
+      span.textContent = (item.date ? item.date + ' — ' : '') + item.text;
+      if (item.done) span.className = 'done';
+      li.append(span);
+      if (key === 'reminders')
+        li.append(button(item.done ? 'Undo' : 'Done', () => { item.done = !item.done; save(); }));
+      li.append(button('Delete', () => { data[key].splice(data[key].indexOf(item), 1); save(); }));
+      return li;
+    }));
+  }
+}
+
+document.querySelectorAll('form').forEach(form => form.onsubmit = e => {
+  e.preventDefault();
+  const item = Object.fromEntries(new FormData(form));
+  item.text = item.text.trim();
+  if (!item.text) return;
+  const key = form.dataset.key;
+  if (key === 'journal') item.date = new Date().toLocaleDateString('en-CA');
+  data[key].push(item);
+  form.reset();
+  save();
+});
+render();
+</script>
+</body>
+</html>
